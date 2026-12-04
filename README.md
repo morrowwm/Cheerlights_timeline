@@ -1,2 +1,2 @@
 # ESP8266 NeoPixel Strip
-This sketch periodically checks the CheerLights color that is stored in ThingSpeak channel 1417 and sets the color of each pixel of a WS2812-based NeoPixel strip.
+This sketch subscribes to the Cheerlights MQTT broker. When it receives a publication, it pushes previous colours down a string of LEDs, and sets the current colour on the first LED. There's a bit of animation to that. Colours dim depending on their age.
