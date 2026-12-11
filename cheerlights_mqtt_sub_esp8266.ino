@@ -10,6 +10,7 @@
 
 #include <AsyncMqttClient.h>
 #include <ESP8266WiFi.h>
+#include <WiFiManager.h>
 #include <Adafruit_NeoPixel.h>
 #include "secrets.h"
 
@@ -20,7 +21,7 @@ WiFiClient  wifiClient;
 AsyncMqttClient mqttClient;
 
 #define PIN            2    // Enter the NeoPixel strip control pin number
-#define NUMPIXELS      5    // Enter how many NeoPixels are connected on the strip
+#define NUMPIXELS      1    // Enter how many NeoPixels are connected on the strip
 
 Adafruit_NeoPixel pixels = Adafruit_NeoPixel(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800); // Set up the NeoPixel library
 
@@ -79,21 +80,44 @@ void setup() {
   Serial.println("Setting up...");
 
   pixels.begin(); // Initialize the NeoPixel library
-  pixels.setBrightness(64); // set brightness of the strip
+  pixels.setBrightness(255); // set brightness of the strip
   for (int pixel = 0; pixel < NUMPIXELS; pixel++) {
     cheer[pixel].color = pixel % 12;
     cheer[pixel].brightness = 0.0;
     cheer[pixel].interval = 1;
   }
 
-  Serial.print("Connecting to ");
-  Serial.println(SECRET_SSID);
-  WiFi.begin(SECRET_SSID, SECRET_PASS);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("WiFi connected");
+  // Serial.print("Connecting to ");
+  // Serial.println(SECRET_SSID);
+  // WiFi.begin(SECRET_SSID, SECRET_PASS);
+  // while (WiFi.status() != WL_CONNECTED) {
+  //   delay(500);
+  //   Serial.print(".");
+  // }
+  // Serial.println("WiFi connected");
+  WiFiManager wm;
+
+  bool rc;
+
+  IPAddress apIP(192, 168, 45, 1);
+  IPAddress apGateway(192, 168, 44, 1);
+  IPAddress apSubnet(255, 255, 255, 0);
+  // Set the custom IP before starting the portal
+  wm.setAPStaticIPConfig(apIP, apGateway, apSubnet);
+
+  rc = wm.autoConnect("CheerlightTimeline","lightupcheerup"); // password protected ap
+
+  if(!rc) {
+      Serial.println("Failed to connect");
+      // ESP.restart();
+  } 
+  else {
+    //if you get here you have connected to the WiFi    
+    Serial.println("connected to wifi :)");
+    WiFi.mode(WIFI_STA);
+    WiFiClient  client;
+  }  
+  delay(100);
 
   mqttClient.onConnect(onMqttConnect);
   mqttClient.onDisconnect(onMqttDisconnect);
@@ -167,7 +191,7 @@ void loop() {
       uint16_t G = (cheer[chr].brightness * colorRGB[color][1]);
       uint16_t B = (cheer[chr].brightness * colorRGB[color][2]);
       if(age%1000 == 0){
-        cheer[chr].brightness *= 0.9999;
+        cheer[chr].brightness *= 0.999;
       }
 
       if(cheer[chr].interval > 0){
